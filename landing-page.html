@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bruno Godinho — AI Feature Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #080808;
+        --bg2: #0e0e0e;
+        --surface: #111111;
+        --border: #1e1e1e;
+        --border2: #2a2a2a;
+        --text: #f0f0e8;
+        --muted: #666662;
+        --muted2: #a0a098;
+        --neon: #00ff88;
+        --neon2: #00e5ff;
+        --red: #ff3b3b;
+        --yellow: #ffe500;
+        --font-display: "Bebas Neue", sans-serif;
+        --font-mono: "Space Mono", monospace;
+        --font-body: "DM Sans", sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        overflow-x: hidden;
+        cursor: crosshair;
+      }
+
+      /* NOISE OVERLAY */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.6;
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 2px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--neon);
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 20px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        background: rgba(8, 8, 8, 0.85);
+        backdrop-filter: blur(12px);
+      }
+
+      .nav-logo {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--neon);
+        letter-spacing: 0.08em;
+        text-decoration: none;
+      }
+
+      .nav-logo span {
+        color: var(--muted2);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 32px;
+        list-style: none;
+      }
+
+      .nav-links a {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted2);
+        text-decoration: none;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover {
+        color: var(--neon);
+      }
+
+      .nav-cta {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        background: var(--neon);
+        color: #000;
+        padding: 9px 18px;
+        border: none;
+        cursor: pointer;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+        text-decoration: none;
+      }
+
+      .nav-cta:hover {
+        background: var(--neon2);
+        transform: translateY(-1px);
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 120px 40px 80px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* GRID BG */
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        pointer-events: none;
+      }
+
+      .hero-tag {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--neon);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: fadeUp 0.6s ease both;
+      }
+
+      .hero-tag::before {
+        content: "";
+        width: 24px;
+        height: 1px;
+        background: var(--neon);
+      }
+
+      .blink {
+        display: inline-block;
+        width: 8px;
+        height: 14px;
+        background: var(--neon);
+        animation: blink 1s step-end infinite;
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      h1.hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(72px, 13vw, 180px);
+        line-height: 0.9;
+        letter-spacing: 0.01em;
+        margin-bottom: 0;
+        animation: fadeUp 0.6s 0.1s ease both;
+      }
+
+      h1.hero-title .line1 {
+        color: var(--text);
+        display: block;
+      }
+      h1.hero-title .line2 {
+        color: var(--neon);
+        display: block;
+      }
+      h1.hero-title .line3 {
+        color: var(--muted);
+        display: block;
+      }
+
+      .hero-sub {
+        max-width: 560px;
+        font-size: 18px;
+        color: var(--muted2);
+        line-height: 1.7;
+        margin-top: 40px;
+        font-weight: 400;
+        animation: fadeUp 0.6s 0.2s ease both;
+      }
+
+      .hero-sub strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 16px;
+        margin-top: 40px;
+        flex-wrap: wrap;
+        animation: fadeUp 0.6s 0.3s ease both;
+      }
+
+      .btn-primary {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        background: var(--neon);
+        color: #000;
+        padding: 14px 28px;
+        border: none;
+        cursor: pointer;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-block;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+      }
+
+      .btn-primary:hover {
+        background: var(--neon2);
+        transform: translateY(-2px);
+      }
+
+      .btn-ghost {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        background: transparent;
+        color: var(--muted2);
+        padding: 14px 28px;
+        border: 1px solid var(--border2);
+        cursor: pointer;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        display: inline-block;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+
+      .btn-ghost:hover {
+        border-color: var(--neon);
+        color: var(--neon);
+      }
+
+      /* STATS BAR */
+      .stats-bar {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        animation: fadeUp 0.6s 0.4s ease both;
+      }
+
+      .stat {
+        padding: 28px 40px;
+        border-right: 1px solid var(--border);
+        position: relative;
+      }
+
+      .stat:last-child {
+        border-right: none;
+      }
+
+      .stat-num {
+        font-family: var(--font-display);
+        font-size: 48px;
+        color: var(--neon);
+        line-height: 1;
+        display: block;
+      }
+
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted2);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-top: 4px;
+        display: block;
+      }
+
+      /* SECTION */
+      section {
+        padding: 100px 40px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--neon);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .section-eyebrow::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--neon);
+      }
+
+      h2.section-title {
+        font-family: var(--font-display);
+        font-size: clamp(40px, 7vw, 90px);
+        line-height: 0.92;
+        letter-spacing: 0.01em;
+        margin-bottom: 60px;
+      }
+
+      /* SERVICES */
+      .services-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1px;
+        background: var(--border);
+      }
+
+      .service-card {
+        background: var(--bg);
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.2s;
+      }
+
+      .service-card:hover {
+        background: var(--surface);
+      }
+
+      .service-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--neon);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+      }
+
+      .service-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .service-num {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted2);
+        letter-spacing: 0.1em;
+        margin-bottom: 20px;
+      }
+
+      .service-name {
+        font-family: var(--font-display);
+        font-size: 36px;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 14px;
+        letter-spacing: 0.02em;
+      }
+
+      .service-desc {
+        font-size: 16px;
+        color: var(--muted2);
+        line-height: 1.7;
+        margin-bottom: 24px;
+        font-weight: 400;
+      }
+
+      .service-price-tag {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--neon);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        display: inline-block;
+        padding: 6px 12px;
+        letter-spacing: 0.06em;
+      }
+
+      .service-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 20px;
+      }
+
+      .tag {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        background: var(--bg2);
+        border: 1px solid var(--border2);
+        color: var(--muted2);
+      }
+
+      /* HOW IT WORKS */
+      .steps-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .step-row {
+        display: grid;
+        grid-template-columns: 80px 1fr 1fr;
+        align-items: start;
+        padding: 36px 0;
+        border-bottom: 1px solid var(--border);
+        gap: 40px;
+        transition: background 0.2s;
+      }
+
+      .step-row:first-child {
+        border-top: 1px solid var(--border);
+      }
+      .step-row:hover {
+        background: var(--surface);
+        padding-left: 20px;
+      }
+
+      .step-num-big {
+        font-family: var(--font-display);
+        font-size: 56px;
+        color: var(--border2);
+        line-height: 1;
+        transition: color 0.2s;
+      }
+
+      .step-row:hover .step-num-big {
+        color: var(--neon);
+      }
+
+      .step-title {
+        font-family: var(--font-display);
+        font-size: 28px;
+        color: var(--text);
+        letter-spacing: 0.02em;
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+
+      .step-body {
+        font-size: 16px;
+        color: var(--muted2);
+        line-height: 1.7;
+        font-weight: 400;
+      }
+
+      .step-detail {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted2);
+        line-height: 1.8;
+      }
+
+      .step-detail span {
+        color: var(--neon2);
+      }
+
+      /* WHY ME */
+      .why-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .why-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px;
+        position: relative;
+      }
+
+      .why-icon {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        color: var(--neon);
+        margin-bottom: 16px;
+        display: block;
+      }
+
+      .why-title {
+        font-family: var(--font-display);
+        font-size: 24px;
+        color: var(--text);
+        margin-bottom: 10px;
+        letter-spacing: 0.02em;
+      }
+
+      .why-body {
+        font-size: 15px;
+        color: var(--muted2);
+        line-height: 1.7;
+        font-weight: 400;
+      }
+
+      /* PROOF */
+      .proof-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: start;
+      }
+
+      .proof-left h2 {
+        margin-bottom: 24px;
+      }
+
+      .proof-item {
+        display: flex;
+        gap: 16px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .proof-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--neon);
+        margin-top: 7px;
+        flex-shrink: 0;
+      }
+
+      .proof-text {
+        font-size: 16px;
+        color: var(--muted2);
+        line-height: 1.6;
+        font-weight: 400;
+      }
+
+      .proof-text strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .lingo-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .lingo-card::before {
+        content: "// LIVE PROJECT";
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        color: var(--neon);
+        display: block;
+        margin-bottom: 20px;
+      }
+
+      .lingo-name {
+        font-family: var(--font-display);
+        font-size: 48px;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 12px;
+      }
+
+      .lingo-name span {
+        color: var(--neon);
+      }
+
+      .lingo-desc {
+        font-size: 15px;
+        color: var(--muted2);
+        line-height: 1.7;
+        margin-bottom: 24px;
+        font-weight: 400;
+      }
+
+      .lingo-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* CTA SECTION */
+      .cta-section {
+        background: var(--bg);
+        text-align: center;
+        padding: 120px 40px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cta-section::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(0, 255, 136, 0.06) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .cta-section h2 {
+        font-family: var(--font-display);
+        font-size: clamp(48px, 9vw, 120px);
+        line-height: 0.92;
+        margin-bottom: 24px;
+      }
+
+      .cta-section h2 .hl {
+        color: var(--neon);
+      }
+
+      .cta-sub {
+        font-size: 18px;
+        color: var(--muted2);
+        margin-bottom: 40px;
+        font-weight: 400;
+        max-width: 440px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.7;
+      }
+
+      /* FOOTER */
+      footer {
+        padding: 32px 40px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .footer-left {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+
+      .footer-right {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+
+      .footer-right span {
+        color: var(--neon);
+      }
+
+      /* ANIMATIONS */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* TERMINAL LINE */
+      .terminal-line {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 40px;
+      }
+
+      .terminal-line::before {
+        content: ">";
+        color: var(--neon);
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 768px) {
+        nav {
+          padding: 16px 20px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hero {
+          padding: 100px 20px 60px;
+        }
+        .stats-bar {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stat {
+          padding: 20px;
+        }
+        section {
+          padding: 60px 20px;
+        }
+        .services-grid {
+          grid-template-columns: 1fr;
+        }
+        .why-grid {
+          grid-template-columns: 1fr;
+        }
+        .proof-section {
+          grid-template-columns: 1fr;
+        }
+        .step-row {
+          grid-template-columns: 50px 1fr;
+        }
+        .step-detail {
+          display: none;
+        }
+        footer {
+          flex-direction: column;
+          gap: 12px;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav>
+      <a href="#" class="nav-logo">bgodinho<span>.com</span></a>
+      <ul class="nav-links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#how">Process</a></li>
+        <li><a href="#proof">Work</a></li>
+      </ul>
+      <a href="start.html" class="nav-cta">Get started</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-tag">
+        AI Feature Studio — Available now<span class="blink"></span>
+      </div>
+      <h1 class="hero-title">
+        <span class="line1">I BUILD</span>
+        <span class="line2">AI FEATURES</span>
+        <span class="line3">FOR AGENCIES</span>
+      </h1>
+      <p class="hero-sub">
+        Your clients want AI.
+        <strong>Your devs don't know how to build it.</strong> I do.<br />
+        Fixed price. Fixed timeline. Fully async — no meetings, no retainers, no
+        drama.
+      </p>
+      <div class="hero-actions">
+        <a href="start.html" class="btn-primary">Start a project →</a>
+        <a href="#services" class="btn-ghost">See what I build</a>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-num">1–2</span>
+        <span class="stat-label">weeks per feature</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">0</span>
+        <span class="stat-label">meetings required</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">async delivery</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">1</span>
+        <span class="stat-label">active project at once</span>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section id="services">
+      <div class="section-eyebrow">What I build</div>
+      <h2 class="section-title reveal">THE<br />SERVICES</h2>
+      <div class="services-grid reveal">
+        <div class="service-card">
+          <div class="service-num">01 — Most popular</div>
+          <div class="service-name">AI Feature Dev</div>
+          <div class="service-desc">
+            Your client needs an AI chatbot, document processor, smart search,
+            or content generator. You sell it. I build it. You ship it under
+            your brand.
+          </div>
+          <span class="service-price-tag">from €2,500 / feature</span>
+          <div class="service-tags">
+            <span class="tag">AI chatbots</span>
+            <span class="tag">doc processing</span>
+            <span class="tag">smart search</span>
+            <span class="tag">summarisation</span>
+            <span class="tag">content gen</span>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div class="service-num">02</div>
+          <div class="service-name">Automation Builds</div>
+          <div class="service-desc">
+            Kill the manual work killing your team. Client onboarding, CRM sync,
+            report generation, invoice flows — one automation, one flat fee.
+          </div>
+          <span class="service-price-tag">from €800 / automation</span>
+          <div class="service-tags">
+            <span class="tag">client onboarding</span>
+            <span class="tag">CRM sync</span>
+            <span class="tag">report gen</span>
+            <span class="tag">notifications</span>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div class="service-num">03</div>
+          <div class="service-name">Client Portals</div>
+          <div class="service-desc">
+            A white-label client portal your agency can resell — project
+            dashboards, reports, file sharing, branded login. Setup once, runs
+            forever.
+          </div>
+          <span class="service-price-tag">€1,800 setup + €300/mo</span>
+          <div class="service-tags">
+            <span class="tag">dashboards</span>
+            <span class="tag">file sharing</span>
+            <span class="tag">white-label</span>
+            <span class="tag">branded</span>
+          </div>
+        </div>
+
+        <div class="service-card">
+          <div class="service-num">04</div>
+          <div class="service-name">SaaS MVPs</div>
+          <div class="service-desc">
+            Your client needs a custom web app but you don't have the devs.
+            Fixed scope, fixed price, delivered in 3–4 weeks with full handover
+            docs.
+          </div>
+          <span class="service-price-tag">from €4,500 / MVP</span>
+          <div class="service-tags">
+            <span class="tag">auth + roles</span>
+            <span class="tag">CRUD apps</span>
+            <span class="tag">billing</span>
+            <span class="tag">deployed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how">
+      <div class="section-eyebrow">The process</div>
+      <h2 class="section-title reveal">ZERO<br />CALLS</h2>
+      <div class="steps-list reveal">
+        <div class="step-row">
+          <div class="step-num-big">01</div>
+          <div>
+            <div class="step-title">You fill the form</div>
+            <div class="step-body">
+              A short intake questionnaire. Tell me what you need, who it's for,
+              and what success looks like. Takes 10 minutes.
+            </div>
+          </div>
+          <div class="step-detail">
+            <span>→ Tally / Typeform</span><br />
+            No discovery call needed.<br />
+            I'll ask if anything's unclear.
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num-big">02</div>
+          <div>
+            <div class="step-title">You pay upfront</div>
+            <div class="step-body">
+              50% to kick off. Stripe checkout, instant confirmation. No invoice
+              chasing, no ambiguity.
+            </div>
+          </div>
+          <div class="step-detail">
+            <span>→ Stripe checkout</span><br />
+            50% to start, 50% on delivery.<br />
+            Card or bank transfer.
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num-big">03</div>
+          <div>
+            <div class="step-title">I build it</div>
+            <div class="step-body">
+              I work heads-down. Progress updates via async messages — no status
+              meetings, no standups. You hear from me when there's something to
+              show.
+            </div>
+          </div>
+          <div class="step-detail">
+            <span>→ Slack / Linear updates</span><br />
+            Daily async updates.<br />
+            Staging link mid-way.
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num-big">04</div>
+          <div>
+            <div class="step-title">You receive it</div>
+            <div class="step-body">
+              GitHub repo, staging URL, Loom walkthrough. Everything documented.
+              You ship it to your client and take the credit.
+            </div>
+          </div>
+          <div class="step-detail">
+            <span>→ GitHub + Loom</span><br />
+            Full code handover.<br />
+            Docs included.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY ME -->
+    <section id="proof">
+      <div class="section-eyebrow">Why me</div>
+      <h2 class="section-title reveal">BUILT.<br />SHIPPED.<br />PROVEN.</h2>
+      <div class="why-grid reveal">
+        <div class="why-card">
+          <span class="why-icon">[AI]</span>
+          <div class="why-title">I've actually built AI</div>
+          <div class="why-body">
+            Not just wired up an API call. I built Lingo Practice — a full
+            AI-powered language learning app with adaptive lessons, real
+            conversation practice, and progress tracking. That's your proof of
+            concept.
+          </div>
+        </div>
+
+        <div class="why-card">
+          <span class="why-icon">[//]</span>
+          <div class="why-title">Full-stack, no handoffs</div>
+          <div class="why-body">
+            Frontend, backend, database, deployment. One person responsible for
+            the whole thing. No miscommunication between teams, no blaming the
+            other dev. It works or I fix it.
+          </div>
+        </div>
+
+        <div class="why-card">
+          <span class="why-icon">[∅]</span>
+          <div class="why-title">No meetings. Ever.</div>
+          <div class="why-body">
+            Not because I'm lazy — because async works better. You get a
+            developer who's heads-down building, not heads-up in Zoom. The work
+            speaks instead of the calls.
+          </div>
+        </div>
+      </div>
+
+      <!-- Lingo Practice proof -->
+      <div class="proof-section" style="margin-top: 60px">
+        <div class="proof-left reveal">
+          <div class="section-eyebrow">Track record</div>
+          <h2
+            class="section-title"
+            style="font-size: clamp(36px, 5vw, 64px); margin-bottom: 24px"
+          >
+            WHAT I'VE<br />SHIPPED
+          </h2>
+          <div class="proof-item">
+            <div class="proof-dot"></div>
+            <div class="proof-text">
+              <strong>AI conversation engine</strong> — real-time language
+              tutoring with adaptive responses built on top of Claude API
+            </div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-dot"></div>
+            <div class="proof-text">
+              <strong>Personalised lesson system</strong> — adaptive difficulty,
+              progress tracking, multi-language support
+            </div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-dot"></div>
+            <div class="proof-text">
+              <strong>Full SaaS infrastructure</strong> — auth, billing,
+              onboarding, analytics. The whole stack, solo.
+            </div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-dot"></div>
+            <div class="proof-text">
+              <strong>Shipped and live</strong> — not a side project that never
+              launched. A real product with real users.
+            </div>
+          </div>
+        </div>
+
+        <div class="lingo-card reveal">
+          <div class="lingo-name">Lingo<span>Practice</span></div>
+          <div class="lingo-desc">
+            AI-powered language learning app. Built solo from zero to launch —
+            product, design, backend, AI integration, deployment. Everything.
+          </div>
+          <div class="lingo-stack">
+            <span class="tag">React Native</span>
+            <span class="tag">Expo</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">Firebase</span>
+            <span class="tag">Cloud Functions</span>
+            <span class="tag">AI-powered</span>
+            <span class="tag">Mobile</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="contact" class="cta-section">
+      <div class="terminal-line" style="justify-content: center">
+        ready_to_build.exe
+      </div>
+      <h2>
+        LET'S<br />
+        <span class="hl">BUILD IT</span>
+      </h2>
+      <p class="cta-sub">
+        Fill the form. Pay securely. Receive your feature in 1–2 weeks. No calls
+        required.
+      </p>
+      <a
+        href="start.html"
+        class="btn-primary"
+        style="font-size: 13px; padding: 16px 36px"
+        >Start a project →</a
+      >
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-left">© 2025 Bruno Godinho — AI Feature Studio</div>
+      <div class="footer-right">Status: <span>available</span></div>
+    </footer>
+
+    <script>
+      // Scroll reveal
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              observer.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => observer.observe(el));
+
+      // Typing effect on hero tag
+      const tag = document.querySelector(".hero-tag");
+      if (tag) {
+        const text = tag.textContent;
+        tag.textContent = "";
+        tag.style.animation = "none";
+        tag.style.opacity = "1";
+        let i = 0;
+        const type = () => {
+          if (i < text.length) {
+            tag.textContent += text[i++];
+            setTimeout(type, 38);
+          }
+        };
+        setTimeout(type, 400);
+      }
+    </script>
+  </body>
+</html>

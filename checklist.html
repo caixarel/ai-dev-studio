@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Checklist — Bruno Godinho</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080808;
+  --surface: #111111;
+  --surface2: #161616;
+  --border: #1e1e1e;
+  --border2: #2a2a2a;
+  --text: #f0f0e8;
+  --muted: #666662;
+  --muted2: #a0a098;
+  --neon: #00ff88;
+  --neon2: #00e5ff;
+  --amber: #ffb800;
+  --red: #ff4444;
+  --mono: 'Space Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  padding: 48px 32px 80px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
+h1 {
+  font-family: var(--display);
+  font-size: clamp(40px, 8vw, 80px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  margin-bottom: 8px;
+}
+h1 span { color: var(--neon); }
+.subtitle {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted2);
+  letter-spacing: 0.08em;
+  margin-bottom: 48px;
+}
+
+/* PHASE BLOCK */
+.phase {
+  margin-bottom: 48px;
+}
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.phase-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-width: 60px;
+}
+.phase-title {
+  font-family: var(--display);
+  font-size: 28px;
+  color: var(--text);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.phase-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.06em;
+  margin-left: auto;
+}
+.badge-now { background: rgba(0,255,136,0.1); color: var(--neon); border: 1px solid rgba(0,255,136,0.25); }
+.badge-soon { background: rgba(255,184,0,0.1); color: var(--amber); border: 1px solid rgba(255,184,0,0.25); }
+.badge-later { background: rgba(160,160,152,0.1); color: var(--muted2); border: 1px solid var(--border2); }
+
+/* ITEM */
+.item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: start;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  position: relative;
+}
+.item:hover { background: var(--surface2); }
+.item.done { border-left-color: var(--neon); }
+.item.done .item-check { background: var(--neon); border-color: var(--neon); color: #000; }
+.item.done .item-name { text-decoration: line-through; color: var(--muted2); }
+
+.item-check {
+  width: 20px; height: 20px;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: transparent;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.item-body {}
+.item-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.item-desc {
+  font-size: 13px;
+  color: var(--muted2);
+  line-height: 1.6;
+}
+.item-desc a {
+  color: var(--neon2);
+  text-decoration: none;
+}
+.item-desc a:hover { text-decoration: underline; }
+
+.item-tool {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border: 1px solid var(--border2);
+  background: var(--bg);
+  height: fit-content;
+  margin-top: 2px;
+}
+
+/* FLOW DIAGRAM */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 32px 0 48px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.flow-node {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  padding: 14px 16px;
+  min-width: 110px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.flow-node.highlight {
+  border-color: var(--neon);
+  background: rgba(0,255,136,0.04);
+}
+.flow-node-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.flow-node-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.flow-node.highlight .flow-node-name { color: var(--neon); }
+.flow-arrow {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--muted);
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* PROGRESS */
+.progress-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  margin-bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.progress-bar-wrap {
+  flex: 1;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--neon);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+.progress-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted2);
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+}
+.progress-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--neon);
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<h1>LAUNCH<br><span>CHECKLIST</span></h1>
+<p class="subtitle">// everything you need before taking your first client</p>
+
+<!-- CLIENT FLOW -->
+<div style="margin-bottom:12px">
+  <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase">Client journey</span>
+</div>
+<div class="flow">
+  <div class="flow-node">
+    <div class="flow-node-label">Finds you</div>
+    <div class="flow-node-name">Landing page</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node highlight">
+    <div class="flow-node-label">Submits</div>
+    <div class="flow-node-name">Intake form</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">
+    <div class="flow-node-label">You get</div>
+    <div class="flow-node-name">Email alert</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node highlight">
+    <div class="flow-node-label">They pay</div>
+    <div class="flow-node-name">Stripe link</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">
+    <div class="flow-node-label">You build</div>
+    <div class="flow-node-name">GitHub</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">
+    <div class="flow-node-label">You deliver</div>
+    <div class="flow-node-name">Loom + repo</div>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-summary">
+  <span class="progress-count" id="count">0 / 12</span>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="bar" style="width:0%"></div>
+  </div>
+  <span class="progress-label" id="status">not started</span>
+</div>
+
+<!-- PHASE 1 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 1</span>
+    <span class="phase-title">Go live</span>
+    <span class="phase-badge badge-now">Do this first</span>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Deploy landing page + form to Vercel</div>
+      <div class="item-desc">Drag your folder to <a href="https://vercel.com" target="_blank">vercel.com</a>. Free plan is fine. You get a live URL in under a minute.</div>
+    </div>
+    <div class="item-tool">Vercel</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Verify Formspree is receiving submissions</div>
+      <div class="item-desc">Submit a test entry on your live form. Check your Formspree dashboard and confirm the email lands in your inbox.</div>
+    </div>
+    <div class="item-tool">Formspree</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Buy bgodinho.com and connect to Vercel</div>
+      <div class="item-desc">Buy on <a href="https://porkbun.com" target="_blank">Porkbun</a> (~€10/yr). In Vercel → Settings → Domains, add your domain and paste the 2 DNS records they give you.</div>
+    </div>
+    <div class="item-tool">Porkbun + Vercel</div>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 2</span>
+    <span class="phase-title">Get paid</span>
+    <span class="phase-badge badge-now">Before first client</span>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Create a Stripe account</div>
+      <div class="item-desc">Go to <a href="https://stripe.com" target="_blank">stripe.com</a>, sign up, complete identity verification. Add your bank account so payouts land automatically.</div>
+    </div>
+    <div class="item-tool">Stripe</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Create payment links for each service</div>
+      <div class="item-desc">In Stripe → Payment Links, create one link per service at 50% deposit price (e.g. €1,250 for AI Feature). No code needed — just share the link when a client confirms.</div>
+    </div>
+    <div class="item-tool">Stripe</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Set up a simple invoice template</div>
+      <div class="item-desc">Stripe can generate invoices automatically. Or use <a href="https://invoice.simple.com" target="_blank">Invoice Simple</a> (free). You need this for the 50% balance on delivery.</div>
+    </div>
+    <div class="item-tool">Stripe / Invoice Simple</div>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 3</span>
+    <span class="phase-title">Stay async</span>
+    <span class="phase-badge badge-soon">Before first client</span>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Set up a Slack workspace for client comms</div>
+      <div class="item-desc">Create a free Slack workspace at <a href="https://slack.com" target="_blank">slack.com</a>. For each new client, create a channel like <code style="color:var(--neon2);font-family:var(--mono);font-size:12px">#client-agencyname</code>. Invite them as a guest. All async, no email chains.</div>
+    </div>
+    <div class="item-tool">Slack (free)</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Get a Loom account for video walkthroughs</div>
+      <div class="item-desc"><a href="https://loom.com" target="_blank">loom.com</a> — free plan is enough. Record your screen + face when delivering work. A 3-minute Loom replaces a 30-minute call. Clients love it.</div>
+    </div>
+    <div class="item-tool">Loom (free)</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Create a project template in Notion or Linear</div>
+      <div class="item-desc">A simple board with columns: Backlog → In Progress → Review → Done. Duplicate it for each project. Share the link with the client so they can see progress without asking.</div>
+    </div>
+    <div class="item-tool">Notion (free)</div>
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 4</span>
+    <span class="phase-title">Legal basics</span>
+    <span class="phase-badge badge-soon">Before first client</span>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Write a one-page service agreement</div>
+      <div class="item-desc">Covers: scope, payment terms (50/50), revision rounds (max 2), IP ownership (client owns on final payment), kill fee if they cancel mid-project. Ask ChatGPT to draft it — takes 10 minutes.</div>
+    </div>
+    <div class="item-tool">Google Docs</div>
+  </div>
+
+  <div class="item" onclick="toggle(this)">
+    <div class="item-check">✓</div>
+    <div class="item-body">
+      <div class="item-name">Register as a freelancer if you haven't already</div>
+      <div class="item-desc">In Belgium you can register as an eenmanszaak / sole trader relatively quickly. Required to invoice legally. Check <a href="https://economie.fgov.be" target="_blank">economie.fgov.be</a> or use a service like Xerius to guide you through it.</div>
+    </div>
+    <div class="item-tool">Belgian gov / Xerius</div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 12;
+
+function toggle(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = document.querySelectorAll('.item.done').length;
+  const pct = Math.round((done / TOTAL) * 100);
+  document.getElementById('count').textContent = `${done} / ${TOTAL}`;
+  document.getElementById('bar').style.width = pct + '%';
+  const labels = ['not started', 'getting there...', 'halfway!', 'almost ready!', 'ready to launch 🚀'];
+  const idx = Math.floor((done / TOTAL) * (labels.length - 1));
+  document.getElementById('status').textContent = labels[idx];
+}
+</script>
+</body>
+</html>
